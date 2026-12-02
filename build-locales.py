@@ -26,9 +26,55 @@ LOCALES = {
     "it": "it_IT",
 }
 
+# The application copy is translated client-side, but titles and descriptions
+# are read by crawlers before JavaScript runs. Give every public locale its
+# own search snippet instead of serving the English metadata on all routes.
+SEO = {
+    "en": {
+        "title": "Ranuk Orbit | Drone Cinematography & Travel Films",
+        "description": "Drone films and aerial photography by Emilio Ranucoli: 14 places in 6 countries. Aerial film for hospitality, destinations, editorial and brands.",
+    },
+    "es": {
+        "title": "Ranuk Orbit — Cine y fotografía con drone para destinos y marcas",
+        "description": "Cine y fotografía aérea con drone de Emilio Ranucoli: 14 lugares en 6 países. Filmaciones para hotelería, destinos, editorial y marcas.",
+    },
+    "it": {
+        "title": "Ranuk Orbit — Riprese e fotografia con drone per destinazioni e brand",
+        "description": "Riprese e fotografia aerea con drone di Emilio Ranucoli: 14 luoghi in 6 paesi. Video per hotel, destinazioni, editoria e brand.",
+    },
+}
+
 
 def build(lang: str, og_locale: str, html: str) -> str:
     out = html
+    seo = SEO[lang]
+
+    out = re.sub(r'<title>[^<]*</title>', f'<title>{seo["title"]}</title>', out, count=1)
+    for name in ("description", "twitter:description"):
+        out = re.sub(
+            rf'(<meta name="{re.escape(name)}" content=")[^"]*("\s*/>)',
+            rf'\g<1>{seo["description"]}\g<2>',
+            out,
+            count=1,
+        )
+    out = re.sub(
+        r'(<meta name="twitter:title" content=")[^"]*("\s*/>)',
+        rf'\g<1>{seo["title"]}\g<2>',
+        out,
+        count=1,
+    )
+    out = re.sub(
+        r'(<meta property="og:title" content=")[^"]*("\s*/>)',
+        rf'\g<1>{seo["title"]}\g<2>',
+        out,
+        count=1,
+    )
+    out = re.sub(
+        r'(<meta property="og:description" content=")[^"]*("\s*/>)',
+        rf'\g<1>{seo["description"]}\g<2>',
+        out,
+        count=1,
+    )
 
     # <html lang="…">
     out = re.sub(r'<html\s+lang="[^"]*"', f'<html lang="{lang}"', out, count=1)

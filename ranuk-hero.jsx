@@ -36,34 +36,20 @@ const HEADLINE_VARIANTS = {
 // 'curtain':           each letter slides up from below a fixed baseline
 // 'blur':              each letter eases from blurred to focused
 function HeroHeadline({ variant, anim, lang, parallax }) {
-  // Defensive lookup: if a translator forgets a locale (or `variant` is
-  // unknown), walk down to a guaranteed-non-null entry instead of
-  // letting `data.lines` throw and unmount the whole app.
-  //   1. requested variant + requested lang   (happy path)
-  //   2. requested variant + en               (variant exists, locale missing)
-  //   3. C + requested lang                   (variant unknown, locale OK)
-  //   4. C + en                               (last-resort safety net)
   const v = HEADLINE_VARIANTS[variant] || HEADLINE_VARIANTS.C;
   const data = v[lang] || v.en || HEADLINE_VARIANTS.C[lang] || HEADLINE_VARIANTS.C.en;
   const lines = data.lines;
   const emIdx = data.emIndex;
-  let charDelay = 0;
   const baseDelay = 0.45;
-  const step = 0.038; // 38ms per letter — tuned tighter than 80ms because 80ms feels heavy on long titles
+  let wordCount = 0;
 
   const renderWord = (word, lineI, wordI) => {
     const isEm = emIdx.line === lineI && emIdx.word === wordI;
+    const d = baseDelay + wordCount * 0.15;
+    wordCount += 1;
     return (
-      <span key={`${lineI}-${wordI}`} className={`hero-word${isEm ? ' is-em' : ''}`}>
-        {[...word].map((ch, ci) => {
-          const d = baseDelay + charDelay * step;
-          charDelay += 1;
-          return (
-            <span key={ci} className={`hero-char hero-char--${anim}`} style={{ animationDelay: `${d}s` }}>
-              {ch === ' ' ? '\u00A0' : ch}
-            </span>
-          );
-        })}
+      <span key={`${lineI}-${wordI}`} className={`hero-word${isEm ? ' is-em' : ''} hero-word-anim`} style={{ animationDelay: `${d}s` }}>
+        {word}
         <span className="hero-char-spacer">{'\u00A0'}</span>
       </span>
     );
@@ -177,25 +163,10 @@ function HeroSection() {
         <HeroHeadline variant={variant} anim={anim} lang={lang} parallax={parallax} />
         <p className="hero-sub" style={{ animationDelay: '1.4s' }}>{t.hero.sub}</p>
         <div className="hero-cta-row" style={{ animationDelay: '1.6s' }}>
-          <a href="#explore" className="btn-ghost">{t.hero.cta} <span className="btn-arrow">→</span></a>
-          {/* Reel CTA: button (not anchor). Earlier versions used
-              <a href="#reel" data-reel>, which had two side effects:
-              (1) clicking it pushed `#reel` into the URL, and
-              (2) when the user later switched languages, navigateToLocale
-                  preserved the hash, the new page loaded with #reel still
-                  in the URL, the global `[data-reel]` click listener
-                  fired on any in-flight click during the transition,
-                  and the reel modal opened on its own. Using a real
-                  <button> sidesteps both: no URL pollution, no anchor
-                  navigation, just a deliberate user action. */}
-          <button
-            type="button"
-            className="btn-link-light"
-            data-reel
-            onClick={() => { try { window.openReel && window.openReel(); } catch (_) {} }}
-          >
-            {t.hero.cta_secondary}
-          </button>
+          <a href="#explore" className="hero-cta hero-cta--primary">{t.hero.cta} <span className="btn-arrow">→</span></a>
+          <a href="#archive" className="hero-cta hero-cta--secondary">
+            {t.hero.cta_secondary}<span className="btn-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
 
@@ -212,6 +183,19 @@ function HeroSection() {
           ))}
           <span className="hero-clip-label">{pick(sequence[active]?.label, lang)}</span>
         </div>
+      )}
+
+      {/* A quiet editorial readout gives the active frame context without
+          competing with the headline or the image itself. */}
+      {!isMobile && sequence.length > 0 && (
+        <aside className="hero-field-notes" aria-live="polite">
+          <div className="hero-field-notes-top">
+            <span className="hero-field-notes-kicker">{t.hero.field_notes}</span>
+            <span>{t.hero.orbit} {String(active + 1).padStart(2, '0')} / {String(sequence.length).padStart(2, '0')}</span>
+          </div>
+          <span className="hero-field-notes-location">{pick(sequence[active]?.label, lang)}</span>
+          <span className="hero-field-notes-rule" aria-hidden="true" />
+        </aside>
       )}
 
       {/* Mute toggle (top-right, mobile + desktop) */}
