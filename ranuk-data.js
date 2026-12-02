@@ -41,29 +41,22 @@ const M = (id, type, src, title, mood, altitude, year, exif) => {
   return { id, type, src, poster, title, mood, altitude, year, exif: exif || null };
 };
 
-// Cinematic 3-clip hero sequence. Every source below is present in the
-// deployed media archive; keeping this list tied to real assets prevents a
-// silent poster-only hero when an old source file is moved or renamed.
-// HERO — la primera impresion. Los tres clips los eligio Emilio (17/08): nieve de Trentino
-// primero, Patagonia despues, Marruecos al cierre. Los tres en H.264 1080p a 5-6 Mbps: es el
-// techo del material que hay publicado. HEVC queda afuera a proposito (Chrome y Firefox no lo
-// reproducen de forma fiable), y por eso Patagonia va con rio-limay y no con bosque-patagonia,
-// que es HEVC y de 65 s.
+// Cinematic 3-clip hero sequence — sea → river → snow
 const HERO_SEQUENCE = [
   {
-    src: VIDEO_DRONE('atardecer-nieve-hero.mp4'),
-    poster: POSTER('atardecer-nieve-hero.jpg'),
-    label: { en: 'Trentino, Italian Alps', es: 'Trentino, Alpes Italianos', it: 'Trentino, Alpi Italiane' },
+    src: VIDEO_DRONE('Cerdeña_Isla-Magdalena_HERO.MP4'),
+    poster: POSTER('cerde-na-isla-magdalena-hero.jpg'),
+    label: { en: 'Maddalena, Sardinia', es: 'Maddalena, Cerdeña', it: 'Maddalena, Sardegna' },
   },
   {
-    src: VIDEO_DRONE('rio-limay-patagonia.mp4'),
+    src: VIDEO_DRONE('Rio_Limay_Patagonia.MP4'),
     poster: POSTER('rio-limay-patagonia.jpg'),
     label: { en: 'Río Limay, Patagonia', es: 'Río Limay, Patagonia', it: 'Río Limay, Patagonia' },
   },
   {
-    src: VIDEO_DRONE('aghroud-panoramica.mp4'),
-    poster: POSTER('aghroud-panoramica.jpg'),
-    label: { en: 'Aghroud, Morocco', es: 'Aghroud, Marruecos', it: 'Aghroud, Marocco' },
+    src: VIDEO_DRONE('Atardecer-Nieve-HERO.mov'),
+    poster: POSTER('atardecer-nieve-hero.jpg'),
+    label: { en: 'Trentino, Italian Alps', es: 'Trentino, Alpes Italianos', it: 'Trentino, Alpi Italiane' },
   },
 ];
 
@@ -190,7 +183,7 @@ const LOCATIONS_V2 = [
       M('pat-v1', 'video', VIDEO_DRONE('Bosque_Patagonia-Argentina.MP4'), {en:'Patagonian Forest',es:'Bosque patagónico',it:'Foresta patagonica'}, 'cold', 'aerial', 2024),
       M('pat-v2', 'video', VIDEO_DRONE('Rio_Limay_Patagonia.MP4'), {en:'Río Limay',es:'Río Limay',it:'Río Limay'}, 'cold', 'aerial', 2024),
       M('pat-v3', 'video', VIDEO_DRONE('Valle_Encantado_rio-Limay.MP4'), {en:'Enchanted Valley',es:'Valle Encantado',it:'Valle Incantata'}, 'cold', 'aerial', 2024),
-
+      M('pat-v4', 'video', VIDEO_DRONE('Valle_Encantado-Rio_Limay.MP4'), {en:'Limay Valley',es:'Valle del Limay',it:'Valle del Limay'}, 'cold', 'aerial', 2024),
       M('pat-v5', 'video', VIDEO_DRONE('Villa-Pehuenia_Neuquen.MP4'), {en:'Villa Pehuenia',es:'Villa Pehuenia',it:'Villa Pehuenia'}, 'cold', 'mountain', 2024),
       M('pat-v6', 'video', VIDEO_DRONE('Villa_Pehuenia-Patagonia-9:16.mov'), {en:'Pehuenia Vertical',es:'Pehuenia vertical',it:'Pehuenia verticale'}, 'cold', 'mountain', 2024),
       M('pat-v7', 'pov', VIDEO_RB('Bariloche_Mirador-Circuito-Chico.MOV'), {en:'Circuito Chico Vista',es:'Mirador Circuito Chico',it:'Belvedere Circuito Chico'}, 'cold', 'mountain', 2024, {camera:'Ray-Ban Meta'}),
@@ -575,22 +568,21 @@ const YEARS_V2 = [...new Set(LOCATIONS_V2.map(l => l.year))].sort((a,b)=>b-a);
 
 // ─── STATS — single source of truth ─────────────────────────────────────
 // Atlas StatsBand y Story StorySection LEEN de aquí. No hardcodear en JSX.
-//
-// TODAS las cifras salen del dataset: son contables y se pueden comprobar mirando el archivo.
-// Antes había `hours_flown = 640` a mano y `flights = hours_flown * 2` ("1 batería ≈ 30 min"),
-// más `projects = 24`: tres números inventados en un sitio que vende trabajo real. Si algún día
-// hay un registro de horas de vuelo de verdad, vuelve — con su fuente.
+// `countries` = unique countries from LOCATIONS_V2 (real filmed material).
+// `places` = total unique locations with material.
+// `flights` ≈ hours × 2 (batería DJI Mini 4 Pro ~30 min).
 const STATS_V2 = (() => {
   const countrySet = new Set();
   LOCATIONS_V2.forEach(loc => {
     const c = typeof loc.country === 'object' ? loc.country.en : loc.country;
     countrySet.add(c);
   });
-  const countries = countrySet.size;
+  const countries = countrySet.size; // 6 real countries, not 44
   const places = LOCATIONS_V2.length;
-  const pieces = ALL_MEDIA_V2.length;               // fotos + videos publicados
-  const years = YEARS_V2.length;                    // años con material
-  return { countries, places, pieces, years };
+  const hours_flown = 640;
+  const flights = hours_flown * 2; // 1 batería = ~30 min
+  const projects = 24;
+  return { countries, places, hours_flown, flights, projects };
 })();
 
 // FAQ

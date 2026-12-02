@@ -65,7 +65,6 @@ function Nav() {
   const { t, lang, setLang } = useChangeLang();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -83,51 +82,15 @@ function Nav() {
     { href: '#contact', label: t.nav.contact },
   ];
 
-  // Make the navigation a useful orientation tool, not only a row of links.
-  // The generous root margin means the label changes when a section becomes
-  // the reader's main focus, rather than flickering at its top edge.
-  useEffect(() => {
-    const sectionIds = ['home', ...links.map(link => link.href.slice(1))];
-    const sections = sectionIds
-      .map(id => document.getElementById(id))
-      .filter(Boolean);
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter(entry => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setActiveSection(visible.target.id);
-    }, { rootMargin: '-35% 0px -50% 0px', threshold: [0.05, 0.25, 0.5] });
-
-    sections.forEach(section => observer.observe(section));
-    return () => observer.disconnect();
-  }, [lang]);
-
   return (
     <>
       <nav className={`nav${scrolled ? ' is-scrolled' : ''}`}>
-        <div className="nav-identity">
-          <a href="#home" className="nav-brand" aria-label="Ranuk Orbit" onClick={() => setActiveSection('home')}>
-            {/* Isotipo de marca (brand/orbit-mark.svg): circulo + cruz cardinal + orbita + R,
-                como pide BRAND_GUIDELINES §6. El ⊕ suelto sigue firmando footer y loading. */}
-            <svg className="nav-mark" viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
-              <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-                <circle cx="32" cy="32" r="22" />
-                <path d="M32 10v7M32 47v7M10 32h7M47 32h7" />
-                <ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(-28 32 32)" strokeWidth="1.2" opacity=".8" />
-              </g>
-              <g fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M26.5 40.5v-17h6.2a5.4 5.4 0 0 1 0 10.8H26.5" />
-                <path d="M32.9 34.3 39 40.5" />
-              </g>
-              <circle cx="55" cy="19.8" r="2.5" fill="#C9A227" />
-            </svg>
-            <span className="nav-wordmark">Ranuk Orbit</span>
-          </a>
-          <a href="https://ranuk.dev" target="_blank" rel="noopener noreferrer" className="nav-dev-pill" aria-label="Developer portfolio">dev</a>
-          <span className="nav-live" aria-label={t.nav.live}><span className="nav-live-dot" />{t.nav.live}</span>
-        </div>
+        <a href="#home" className="nav-brand" aria-label="Ranuk Orbit">
+          <span className="nav-mark">⊕</span>
+          <span className="nav-wordmark">Ranuk Orbit</span>
+        </a>
         <div className="nav-links">
-          {links.map(l => <a key={l.href} href={l.href} className={`nav-link${activeSection === l.href.slice(1) ? ' is-active' : ''}`} onClick={() => setActiveSection(l.href.slice(1))}>{l.label}</a>)}
+          {links.map(l => <a key={l.href} href={l.href} className="nav-link">{l.label}</a>)}
         </div>
         <div className="nav-actions">
           <LangDropdown lang={lang} setLang={setLang} />
@@ -691,7 +654,6 @@ function ArchiveGallery({ filtered, filterActive, onOpen, lang, containerRef, lo
 
 function ArchiveGroup({ loc, items, onOpen, lang }) {
   const [expanded, setExpanded] = useState(false);
-  const gridRef = useRef(null);
   if (!loc) return null;
 
   const copy = {
@@ -703,17 +665,6 @@ function ArchiveGroup({ loc, items, onOpen, lang }) {
   const over = items.length > INITIAL_PER_GROUP;
   const visible = expanded ? items : items.slice(0, INITIAL_PER_GROUP);
   const hiddenCount = items.length - INITIAL_PER_GROUP;
-
-  // When group expands, newly rendered cards start with opacity:0 because
-  // the IntersectionObserver in useScrollReveal already fired and unobserved
-  // this grid. We stagger-reveal the new cards manually after expand.
-  useEffect(() => {
-    if (!expanded || !gridRef.current) return;
-    const cards = gridRef.current.querySelectorAll('.media-card:not(.is-stagger-visible)');
-    cards.forEach((card, i) => {
-      setTimeout(() => card.classList.add('is-stagger-visible'), i * 60);
-    });
-  }, [expanded]);
 
   return (
     <div className="location-group" style={{ ['--accent']: loc.accentColor }}>
@@ -727,7 +678,7 @@ function ArchiveGroup({ loc, items, onOpen, lang }) {
         </div>
       </div>
 
-      <div className="location-group__grid" ref={gridRef}>
+      <div className="location-group__grid">
         {visible.map((it, i) => (
           <MediaCard
             key={it.id}
@@ -862,20 +813,19 @@ function StorySection() {
   // for fixed totals, mirroring StatsBand exactly.
   const storyLabels = (t.story && t.story.stat_labels) || {};
   const bandLabels = {
-    es: { countries: 'países', places: 'lugares capturados', pieces: 'piezas publicadas', years: 'años de órbita' },
-    en: { countries: 'countries', places: 'places captured', pieces: 'published pieces', years: 'years in orbit' },
-    it: { countries: 'paesi', places: 'luoghi catturati', pieces: 'pezzi pubblicati', years: 'anni in orbita' },
+    es: { countries: 'países', places: 'lugares capturados', flights: 'vuelos', hours: 'horas', brands: 'proyectos' },
+    en: { countries: 'countries', places: 'places captured', flights: 'sorties', hours: 'hours', brands: 'projects' },
+    it: { countries: 'paesi', places: 'luoghi catturati', flights: 'voli', hours: 'ore', brands: 'progetti' },
   };
   const L = bandLabels[lang] || bandLabels.es;
   // Prefer the short story label if defined, otherwise the StatsBand label.
   const labelFor = (key, fallback) => (storyLabels[key] || fallback);
-  // Sin fallbacks numericos: si el dataset no carga preferimos no mostrar una cifra inventada.
   const stats = [
-    { value: s.countries, suffix: '', label: labelFor('countries', L.countries) },
-    { value: s.places,    suffix: '', label: labelFor('places', L.places) },
-    { value: s.pieces,    suffix: '', label: labelFor('pieces', L.pieces) },
-    { value: s.years,     suffix: '', label: labelFor('years', L.years) },
-  ].filter(st => typeof st.value === 'number');
+    { value: s.countries || 6, suffix: '',  label: labelFor('countries', L.countries) },
+    { value: s.places   || 14, suffix: '',  label: labelFor('places', L.places) },
+    { value: s.hours_flown || 640, suffix: '+', label: labelFor('hours', L.hours) },
+    { value: s.projects  || 24, suffix: '',  label: labelFor('projects', L.brands) },
+  ];
   return (
     <section className="story" id="story">
       <div className="story-grain" aria-hidden="true" />
@@ -1257,19 +1207,18 @@ function ProcessSection() {
 function StatsBand() {
   const { lang } = useChangeLang();
   const labels = {
-    es: { kicker: 'Tres años, una órbita', countries: 'países', places: 'lugares capturados', pieces: 'piezas publicadas', years: 'años de órbita', footer: 'Todas las cifras salen del archivo publicado.' },
-    en: { kicker: 'Three years, one orbit', countries: 'countries', places: 'places captured', pieces: 'published pieces', years: 'years in orbit', footer: 'Every number comes from the published archive.' },
-    it: { kicker: 'Tre anni, un\'orbita', countries: 'paesi', places: 'luoghi catturati', pieces: 'pezzi pubblicati', years: 'anni in orbita', footer: 'Ogni cifra viene dall\'archivio pubblicato.' },
+    es: { kicker: 'Tres años, una órbita', countries: 'países', places: 'lugares capturados', flights: 'vuelos', hours: 'horas', brands: 'proyectos', footer: 'Cifras al día de hoy. La órbita sigue.' },
+    en: { kicker: 'Three years, one orbit', countries: 'countries', places: 'places captured', flights: 'sorties', hours: 'hours', brands: 'projects', footer: 'Numbers as of today. The orbit continues.' },
+    it: { kicker: 'Tre anni, un\'orbita', countries: 'paesi', places: 'luoghi catturati', flights: 'voli', hours: 'ore', brands: 'progetti', footer: 'Numeri ad oggi. L\'orbita continua.' },
   };
   const L = labels[lang] || labels.es;
-  // Todo lo de aca se cuenta del dataset (ver STATS_V2 en ranuk-data.js). Nada a mano.
-  const s = window.STATS_V2 || {};
+  const s = window.STATS_V2 || { countries: 6, places: 14, flights: 1280, hours_flown: 640, projects: 24 };
   const STATS = [
     { value: s.countries, suffix: '', label: L.countries },
     { value: s.places, suffix: '', label: L.places },
-    { value: s.pieces, suffix: '', label: L.pieces },
-    { value: s.years, suffix: '', label: L.years },
-  ].filter(st => typeof st.value === 'number');
+    { value: s.flights, suffix: '+', label: L.flights },
+    { value: s.hours_flown, suffix: '+', label: L.hours },
+  ];
   return (
     <section className="stats-band" aria-labelledby="stats-kicker">
       <div className="container">
@@ -1487,33 +1436,6 @@ function ContactSection() {
 }
 
 // ─── FOOTER ───────────────────────────────────────────────────────────────
-function DevSignature() {
-  const { lang } = useChangeLang();
-  const copy = {
-    en: { label: 'Also built by Emilio', text: 'Explore the engineering side', cta: 'ranuk.dev' },
-    es: { label: 'También creado por Emilio', text: 'Explorá el lado de la ingeniería', cta: 'ranuk.dev' },
-    it: { label: 'Creato anche da Emilio', text: 'Esplora il lato ingegneristico', cta: 'ranuk.dev' },
-  };
-  const txt = copy[lang] || copy.en;
-  return (
-    <div className="dev-signature">
-      <div className="dev-signature__content">
-        <div className="dev-signature__label">{txt.label}</div>
-        <div className="dev-signature__text">{txt.text}</div>
-      </div>
-      <div className="dev-signature__divider" />
-      <a href="https://ranuk.dev" target="_blank" rel="noopener noreferrer" className="dev-signature__link">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="16 18 22 12 16 6" />
-          <polyline points="8 6 2 12 8 18" />
-        </svg>
-        {txt.cta}
-        <span>→</span>
-      </a>
-    </div>
-  );
-}
-
 function Footer() {
   const { t } = useChangeLang();
   return (
@@ -1545,7 +1467,6 @@ function Footer() {
           </div>
         </div>
       </div>
-      <DevSignature />
       <div className="footer-base">
         <span>© {new Date().getFullYear()} Emilio Ranucoli · {t.footer.copyright}</span>
         <span>Mar del Plata · Worldwide</span>

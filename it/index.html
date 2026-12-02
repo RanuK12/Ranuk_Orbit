@@ -8,66 +8,58 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="cache-version" content="60f9616">
 
 <!-- Version check: fuerza recarga si hay nueva version en server -->
 <script>
 (function() {
-  'use strict';
-  var BUNDLED_VERSION = '60f9616';
-  var STORAGE_KEY = 'ranuk-orbit-version';
-  var CHECK_INTERVAL = 30 * 1000;
-  var retries = 0;
-  var MAX_RETRIES = 3;
+  var VERSION_URL = '/version.json';
+  var STORAGE_KEY = 'ranuk-version';
+  var CHECK_INTERVAL_MINUTES = 2;
 
-  try {
-    var saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && saved !== BUNDLED_VERSION) {
-      localStorage.setItem(STORAGE_KEY, BUNDLED_VERSION);
-      window.location.reload(true);
-      return;
-    }
-    localStorage.setItem(STORAGE_KEY, BUNDLED_VERSION);
-  } catch(e) {}
+  function checkVersion() {
+    fetch(VERSION_URL, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var serverVersion = data.version;
+      var localVersion = sessionStorage.getItem(STORAGE_KEY);
 
-  function checkForUpdate() {
-    if (retries >= MAX_RETRIES) return;
-    fetch('/version.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function(data) {
-        retries = 0;
-        var serverVersion = data.version || data.v;
-        if (serverVersion && serverVersion !== BUNDLED_VERSION) {
-          console.log('[Ranuk Orbit] Nueva version:', serverVersion);
-          try { localStorage.setItem(STORAGE_KEY, serverVersion); } catch(e) {}
-          window.location.reload(true);
-        }
-      })
-      .catch(function(err) { retries++; });
+      if (!localVersion) {
+        sessionStorage.setItem(STORAGE_KEY, serverVersion);
+        return;
+      }
+
+      if (localVersion !== serverVersion) {
+        sessionStorage.setItem(STORAGE_KEY, serverVersion);
+        window.location.reload(true);
+      }
+    })
+    .catch(function(e) {
+      console.warn('[Ranuk] Version check failed:', e);
+    });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', checkForUpdate);
-  } else {
-    checkForUpdate();
-  }
-  setInterval(checkForUpdate, CHECK_INTERVAL);
+  checkVersion();
+  setInterval(checkVersion, CHECK_INTERVAL_MINUTES * 60 * 1000);
+
   document.addEventListener('visibilitychange', function() {
-    if (document.visibilityState === 'visible') checkForUpdate();
+    if (!document.hidden) checkVersion();
   });
 })();
 </script>
 
-<title>Ranuk Orbit — Riprese e fotografia con drone per destinazioni e brand</title>
+<title>Ranuk Orbit — Earth, from another angle</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="Riprese e fotografia aerea con drone di Emilio Ranucoli: 14 luoghi in 6 paesi. Video per hotel, destinazioni, editoria e brand." />
-<meta name="theme-color" content="#0D0D0F" />
+<meta name="description" content="Ranuk Orbit — cinematic aerial photography & travel storytelling by Emilio Ranucoli. Drone, Ray-Ban Meta POV, editorial." />
+<meta name="theme-color" content="#0A0A0A" />
 
 <!-- Open Graph -->
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Ranuk Orbit — Riprese e fotografia con drone per destinazioni e brand" />
-<meta property="og:description" content="Riprese e fotografia aerea con drone di Emilio Ranucoli: 14 luoghi in 6 paesi. Video per hotel, destinazioni, editoria e brand." />
-<meta property="og:image" content="https://ranukorbit.com/media/posters/og-image.jpg" />
+<meta property="og:title" content="Ranuk Orbit — Earth, from another angle" />
+<meta property="og:description" content="Cinematic aerial photography & travel storytelling. Drone, Ray-Ban Meta POV, editorial." />
+<meta property="og:image" content="/media/posters/og-image.jpg" />
 <meta property="og:url" content="https://ranukorbit.com/it/" />
 <meta property="og:site_name" content="Ranuk Orbit" />
 <meta property="og:image:width" content="1200" />
@@ -84,56 +76,33 @@
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Ranuk Orbit — Riprese e fotografia con drone per destinazioni e brand" />
-<meta name="twitter:description" content="Riprese e fotografia aerea con drone di Emilio Ranucoli: 14 luoghi in 6 paesi. Video per hotel, destinazioni, editoria e brand." />
-<meta name="twitter:image" content="https://ranukorbit.com/media/posters/og-image.jpg" />
+<meta name="twitter:title" content="Ranuk Orbit — Earth, from another angle" />
+<meta name="twitter:description" content="Cinematic aerial photography & travel storytelling." />
+<meta name="twitter:image" content="/media/posters/og-image.jpg" />
 
 <!-- Favicon (SVG inline mark) -->
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="apple-touch-icon" href="/favicon.svg" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%230A0A0A'/><circle cx='32' cy='32' r='20' fill='none' stroke='%23F7F7F5' stroke-width='1.5'/><line x1='4' y1='32' x2='60' y2='32' stroke='%23F7F7F5' stroke-width='1.5'/><line x1='32' y1='4' x2='32' y2='60' stroke='%23F7F7F5' stroke-width='1.5'/></svg>" />
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%230A0A0A'/><circle cx='32' cy='32' r='20' fill='none' stroke='%23F7F7F5' stroke-width='1.5'/></svg>" />
 
 <!-- Preload del primer poster del hero (LCP) -->
-<link rel="preload" as="image" href="/media/optimized/posters/atardecer-nieve-hero.jpg" fetchpriority="high" />
+<link rel="preload" as="image" href="/media/optimized/posters/cerde-na-isla-magdalena-hero.jpg" fetchpriority="high" />
 
-<!-- JSON-LD: author, portfolio and bookable production service -->
+<!-- JSON-LD: Person -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": "https://ranukorbit.com/#emilio",
-      "name": "Emilio Ranucoli",
-      "alternateName": "Ranuk Orbit",
-      "url": "https://ranukorbit.com/",
-      "image": "https://ranukorbit.com/media/posters/og-image.jpg",
-      "jobTitle": "Drone cinematographer & travel photographer",
-      "address": { "@type": "PostalAddress", "addressLocality": "Mar del Plata", "addressCountry": "AR" },
-      "sameAs": [
-        "https://www.instagram.com/emi_ranucoli/",
-        "https://www.linkedin.com/in/emilio-ranucoli/",
-        "https://x.com/EmilioRanucoli",
-        "https://vsco.co/emiliorturletto/gallery"
-      ]
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://ranukorbit.com/#website",
-      "url": "https://ranukorbit.com/",
-      "name": "Ranuk Orbit",
-      "inLanguage": ["en", "es", "it"],
-      "publisher": { "@id": "https://ranukorbit.com/#emilio" }
-    },
-    {
-      "@type": "ProfessionalService",
-      "@id": "https://ranukorbit.com/#service",
-      "name": "Ranuk Orbit",
-      "url": "https://ranukorbit.com/",
-      "description": "Cinematic aerial photography, drone films and first-person travel storytelling.",
-      "provider": { "@id": "https://ranukorbit.com/#emilio" },
-      "areaServed": "Worldwide",
-      "serviceType": ["Drone cinematography", "Travel photography", "Brand film production"]
-    }
+  "@type": "Person",
+  "name": "Emilio Ranucoli",
+  "alternateName": "Ranuk Orbit",
+  "url": "https://ranukorbit.com/",
+  "image": "https://ranukorbit.com/media/posters/og-image.jpg",
+  "jobTitle": "Drone cinematographer & travel photographer",
+  "address": { "@type": "PostalAddress", "addressLocality": "Mar del Plata", "addressCountry": "AR" },
+  "sameAs": [
+    "https://www.instagram.com/emi_ranucoli/",
+    "https://www.linkedin.com/in/emilio-ranucoli/",
+    "https://x.com/EmilioRanucoli",
+    "https://vsco.co/emiliorturletto/gallery"
   ]
 }
 </script>
@@ -151,8 +120,8 @@
 
 <style>
 :root {
-  --ink: #0D0D0F;
-  --ink-soft: #1A1A1C;
+  --ink: #0A0A0A;
+  --ink-soft: #1A1A1A;
   --celestial: #F7F7F5;
   --celestial-warm: #EDEAE3;
   --oceanic: #1E6FA4;
@@ -170,14 +139,18 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--ink);
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 40%, rgba(30, 111, 164, 0.03) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 70%, rgba(201, 162, 39, 0.02) 0%, transparent 50%),
+    #0D0D0F;
+  background-attachment: fixed;
   color: var(--celestial);
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 300;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-  cursor: auto;
+  cursor: none;
   /* Subtle ambient gradient + film grain layer to break the flat black.
      Rendered as a fixed pseudo-element below .nav / above the page
      background so the hero video still reads as the primary visual. */
@@ -196,8 +169,8 @@ body::before {
   background:
     radial-gradient(ellipse at 18% 12%, rgba(30, 111, 164, 0.08) 0%, transparent 55%),
     radial-gradient(ellipse at 85% 80%, rgba(201, 162, 39, 0.05) 0%, transparent 60%),
-    radial-gradient(ellipse at 50% 50%, rgba(143, 168, 192, 0.04) 0%, transparent 70%),
-    linear-gradient(180deg, #0D0D0F 0%, #0f1219 50%, #0D0D0F 100%);
+    radial-gradient(ellipse at 50% 50%, rgba(143, 168, 192, 0.03) 0%, transparent 70%),
+    linear-gradient(180deg, #0A0A0A 0%, #0d1118 50%, #0A0A0A 100%);
 }
 body::after {
   content: '';
@@ -217,7 +190,7 @@ body > * { position: relative; z-index: 1; }
 .cursor, .cursor-trail { z-index: 10000; }
 @media (hover: none) { body { cursor: auto; } }
 img, video { display: block; max-width: 100%; }
-button { background: none; border: none; color: inherit; font: inherit; cursor: pointer; }
+button { background: none; border: none; color: inherit; font: inherit; cursor: none; }
 @media (hover: none) { button { cursor: pointer; } }
 a { color: inherit; text-decoration: none; }
 input, textarea, select { font: inherit; color: inherit; }
@@ -246,7 +219,6 @@ input, textarea, select { font: inherit; color: inherit; }
 .cursor.is-link { width: 0; height: 0; }
 .cursor-trail.is-link { width: 60px; height: 60px; border-color: var(--desert); margin: -30px 0 0 -30px; }
 @media (hover: none) { .cursor, .cursor-trail { display: none; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } .cursor, .cursor-trail { display: none; } body { cursor: auto; } }
 
 /* ─── LOADING ────────────────────────────────────────────────────── */
 .loading {
@@ -398,15 +370,6 @@ input, textarea, select { font: inherit; color: inherit; }
   display: flex; align-items: flex-end;
   padding: 0 var(--gut) clamp(60px, 10vh, 120px);
 }
-.hero::after {
-  content: '';
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  height: 200px;
-  background: linear-gradient(to bottom, transparent 0%, #0D0D0F 100%);
-  pointer-events: none;
-  z-index: 1;
-}
 .hero-bg { position: absolute; inset: 0; z-index: 0; }
 .hero-video {
   position: absolute; inset: 0;
@@ -423,29 +386,11 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .hero-overlay {
   position: absolute; inset: 0;
-  background: linear-gradient(to bottom, transparent 0%, transparent 40%, rgba(10,10,10,0.15) 60%, rgba(10,10,10,0.5) 80%, rgba(10,10,10,0.85) 100%);
+  background: linear-gradient(to bottom, transparent 50%, rgba(10,10,10,0.25) 75%, rgba(10,10,10,0.65) 100%);
 }
 .hero-overlay-top {
   position: absolute; top: 0; left: 0; right: 0; height: 140px;
-  background: linear-gradient(to bottom, rgba(10,10,10,0.35), transparent);
-}
-/* Vignette: darkens edges for cinematic framing */
-.hero-bg::before {
-  content: '';
-  position: absolute; inset: 0;
-  box-shadow: inset 0 0 200px 60px rgba(0, 0, 0, 0.45);
-  pointer-events: none;
-  z-index: 1;
-}
-/* Subtle film grain over the hero video */
-.hero-bg::after {
-  content: '';
-  position: absolute; inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.03;
-  pointer-events: none;
-  z-index: 2;
-  mix-blend-mode: overlay;
+  background: linear-gradient(to bottom, rgba(10,10,10,0.4), transparent);
 }
 
 .hero-content {
@@ -461,7 +406,6 @@ input, textarea, select { font: inherit; color: inherit; }
   margin-bottom: 24px;
   opacity: 0;
   animation: fadeIn 1s ease 0.2s forwards;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
 .hero-headline {
   font-family: 'Italiana', serif;
@@ -471,11 +415,7 @@ input, textarea, select { font: inherit; color: inherit; }
   color: var(--celestial);
   margin-bottom: 28px;
   transition: transform 0.6s var(--ease);
-  text-shadow:
-    0 2px 10px rgba(0, 0, 0, 0.5),
-    0 8px 40px rgba(0, 0, 0, 0.4),
-    0 20px 80px rgba(0, 0, 0, 0.3),
-    0 0 120px rgba(0, 0, 0, 0.2);
+  text-shadow: 0 2px 20px rgba(0,0,0,0.9), 0 0 60px rgba(0,0,0,0.6), 0 0 120px rgba(0,0,0,0.3);
 }
 .hero-line { display: block; }
 .hero-word { display: inline-block; }
@@ -485,9 +425,9 @@ input, textarea, select { font: inherit; color: inherit; }
   opacity: 0;
 }
 .hero-char-spacer { display: inline-block; }
-.hero-char--stagger { transform: translateY(60%); animation: heroStagger 0.5s var(--ease) forwards; }
-.hero-char--curtain { transform: translateY(100%); animation: heroCurtain 0.5s var(--ease) forwards; }
-.hero-char--blur    { filter: blur(12px); animation: heroBlur 0.7s var(--ease) forwards; }
+.hero-char--stagger { transform: translateY(60%); animation: heroStagger 0.9s var(--ease) forwards; }
+.hero-char--curtain { transform: translateY(100%); animation: heroCurtain 0.9s var(--ease) forwards; }
+.hero-char--blur    { filter: blur(12px); animation: heroBlur 1.2s var(--ease) forwards; }
 @keyframes heroStagger { to { opacity: 1; transform: translateY(0); } }
 @keyframes heroCurtain { to { opacity: 1; transform: translateY(0); } }
 @keyframes heroBlur    { to { opacity: 1; filter: blur(0); } }
@@ -512,79 +452,23 @@ input, textarea, select { font: inherit; color: inherit; }
   margin-bottom: 36px;
   opacity: 0;
   animation: fadeIn 1s ease 1.4s forwards;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 2px 20px rgba(0,0,0,0.9), 0 0 60px rgba(0,0,0,0.6);
 }
 .hero-cta-row {
-  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 32px; flex-wrap: wrap;
   opacity: 0;
   animation: fadeIn 1s ease 1.6s forwards;
-}
-/* Hero CTA: Primary (solid golden) */
-.hero-cta--primary {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 16px 36px;
-  background: rgba(201, 162, 39, 0.92);
-  color: #0A0A0A;
-  border: none;
-  border-radius: 100px;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  box-shadow:
-    0 4px 20px rgba(201, 162, 39, 0.3),
-    0 0 60px rgba(201, 162, 39, 0.1);
-  transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-.hero-cta--primary:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 8px 30px rgba(201, 162, 39, 0.4),
-    0 0 80px rgba(201, 162, 39, 0.15);
-  background: rgba(201, 162, 39, 1);
-  color: #0A0A0A;
-}
-.hero-cta--primary .btn-arrow { display: inline-block; transition: transform 0.3s var(--ease); }
-.hero-cta--primary:hover .btn-arrow { transform: translateX(4px); }
-
-/* Hero CTA: Secondary (frosted glass) */
-.hero-cta--secondary {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 16px 36px;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #F7F7F5;
-  border-radius: 100px;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-.hero-cta--secondary:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.3);
-  transform: translateY(-1px);
+  text-shadow: 0 2px 12px rgba(0,0,0,0.8);
 }
 /* CTA frosted glass for legibility over bright video frames */
 .btn-ghost {
   display: inline-flex; align-items: center; gap: 12px;
   padding: 16px 28px;
-  background: rgba(10, 10, 10, 0.4);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(247, 247, 245, 0.3);
+  border: 1px solid rgba(247,247,245,0.4);
   border-radius: 999px;
   font-family: 'Marcellus', serif;
   font-size: 12px; letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--celestial);
   transition: all 0.3s var(--ease);
   background: rgba(10, 10, 10, 0.35);
   backdrop-filter: blur(8px);
@@ -597,16 +481,12 @@ input, textarea, select { font: inherit; color: inherit; }
   font-family: 'Marcellus', serif;
   font-size: 11px; letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: rgba(247,247,245,0.8);
-  background: rgba(10, 10, 10, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  padding: 12px 20px;
-  border-radius: 999px;
-  border: 1px solid rgba(247, 247, 245, 0.15);
-  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  color: rgba(247,247,245,0.7);
+  border-bottom: 1px solid transparent;
+  padding-bottom: 4px;
+  transition: color 0.25s ease, border-color 0.25s ease;
 }
-.btn-link-light:hover { color: var(--celestial); border-color: rgba(247,247,245,0.4); background: rgba(10, 10, 10, 0.5); }
+.btn-link-light:hover { color: var(--celestial); border-color: var(--celestial); }
 
 .hero-indicator {
   position: absolute; bottom: 80px; right: var(--gut);
@@ -618,7 +498,6 @@ input, textarea, select { font: inherit; color: inherit; }
   border: 1px solid rgba(247,247,245,0.5);
   background: transparent;
   transition: all 0.3s ease;
-  min-width: 44px; min-height: 44px;
 }
 .hero-dot.is-active { background: var(--celestial); border-color: var(--celestial); width: 28px; border-radius: 4px; }
 .hero-clip-label {
@@ -713,30 +592,46 @@ input, textarea, select { font: inherit; color: inherit; }
   max-width: 640px;
 }
 
-[data-reveal] { opacity: 0; transform: translateY(30px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+[data-reveal] { opacity: 0; transform: translateY(20px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
 [data-reveal].is-revealed { opacity: 1; transform: translateY(0); }
 
-.skip-link { position: absolute; top: -100%; left: 50%; transform: translateX(-50%); background: var(--celestial); color: var(--ink); padding: 0.75rem 1.5rem; z-index: 99999; border-radius: 4px; font-weight: 500; }
-.skip-link:focus { top: 1rem; }
+body.body-scroll-locked {
+  position: fixed;
+  left: 0; right: 0;
+  width: 100%;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}
 
-/* ─── A11Y: visible keyboard focus ───────────────────────────────────
-   Show a focus ring for keyboard navigation only (never on mouse click)
-   so keyboard users can always see where they are — across nav, CTAs,
-   chips, thumbnails and the video player controls. */
-:focus-visible {
-  outline: 2px solid var(--desert);
-  outline-offset: 3px;
-  border-radius: 2px;
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.scroll-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.media-card {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 400ms cubic-bezier(0.16, 1, 0.3, 1), border-color 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.media-card.is-stagger-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 </style>
 
 <!-- Non-critical CSS loaded async (archive, lightbox, story, services, etc.) -->
-<link rel="stylesheet" href="/styles.css?v=3bd09212" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="/styles.css?v=3bd09212"></noscript>
+<link rel="stylesheet" href="/styles.css?v=2286b0c8" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="/styles.css?v=2286b0c8"></noscript>
 
 <!-- Marketing components CSS (StatsBand, Process/HowIWork, social, WhatsApp, etc.) -->
-<link rel="stylesheet" href="/MARKETING_CSS.css?v=58bdaaf0" />
+<link rel="stylesheet" href="/MARKETING_CSS.css?v=10b1fb55" />
 
 <!-- Google Analytics 4 — propiedad de ranukorbit.com -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3PQHE07PV1"></script>
@@ -751,16 +646,8 @@ input, textarea, select { font: inherit; color: inherit; }
 </script>
 </head>
 <body>
-<a href="#main-content" class="skip-link">Skip to content</a>
 
-<div id="main-content">
-<div id="app"><div id="seo-fallback">
-      <h1>Ranuk Orbit — La Terra, da un altro angolo</h1>
-      <p>Cinema e fotografia con drone: un diario di viaggio girato in 14 luoghi di 6 paesi, e lo stesso lavoro per destinazioni, hotellerie, editoria e brand.</p>
-      <h2>Altri luoghi</h2>
-      <ul><li><a href="https://ranukorbit.com/it/luoghi/cerdena/">Sardegna, Italia — L'arcipelago della Maddalena — acqua turchese, isole di granito, il Mediterraneo nella sua versione più cinematografica.</a></li><li><a href="https://ranukorbit.com/it/luoghi/alpes/">Alpi Italiane, Italia — Trentino, Dolomiti — mare di nuvole, tramonto alpino, neve nell'ora dorata.</a></li><li><a href="https://ranukorbit.com/it/luoghi/roma/">Roma, Italia — Il Foro, il Colosseo — pietra eterna, camminando sulle ossa dell'impero.</a></li><li><a href="https://ranukorbit.com/it/luoghi/calabria/">Calabria, Italia — Villaggi in collina, il Vesuvio all'orizzonte, monasteri scavati nella roccia.</a></li><li><a href="https://ranukorbit.com/it/luoghi/patagonia/">Patagonia, Argentina — Bariloche, Neuquén — il fiume Limay, valli incantate, foreste patagoniche.</a></li><li><a href="https://ranukorbit.com/it/luoghi/jujuy/">Jujuy e Salta, Argentina — Cerro de los 7 Colores, Salinas Grandes, El Hornocal — alta puna, roccia stratificata, saline.</a></li><li><a href="https://ranukorbit.com/it/luoghi/cordoba/">Córdoba, Argentina — Sierras, laghi, la campagna aperta — Carlos Paz, James Craik, Los Gigantes.</a></li><li><a href="https://ranukorbit.com/it/luoghi/mendoza/">Mendoza · Ande, Argentina — Le Ande dall'alto — caduta verticale, ombre blu sul bianco, la spina dorsale del Sudamerica.</a></li><li><a href="https://ranukorbit.com/it/luoghi/mdp/">Mar del Plata, Argentina — Casa. L'Atlantico, l'orizzonte aperto — dove inizia ogni volo.</a></li><li><a href="https://ranukorbit.com/it/luoghi/laslenas/">Las Leñas, Argentina — Alta cordigliera, Mendoza — caduta verticale, ombre blu sul bianco.</a></li><li><a href="https://ranukorbit.com/it/luoghi/marruecos/">Marocco, Marocco — Aghroud, Taghazout, Marrakech — costa atlantica del surf, tintori nella medina, moto verso sud.</a></li><li><a href="https://ranukorbit.com/it/luoghi/amsterdam/">Amsterdam, Paesi Bassi — Canali, biciclette, Zaandam, il Rijksmuseum — luce olandese e quieta ripetizione.</a></li><li><a href="https://ranukorbit.com/it/luoghi/munich/">Monaco di Baviera, Germania — Marienplatz al tramonto, bici nel centro storico, tramonti bavaresi.</a></li><li><a href="https://ranukorbit.com/it/luoghi/tailandia/">Tailandia, Tailandia — Bangkok, Chiang Mai, Phuket, Ko Yao Noi — templi, risaie, moto, elefanti.</a></li></ul>
-    </div></div></div></div></div>
-</div>
+<div id="app"></div>
 <div class="scroll-progress" aria-hidden="true"></div>
 
 <!-- React (jsDelivr es más rápido y consistente que unpkg) -->
@@ -785,7 +672,7 @@ input, textarea, select { font: inherit; color: inherit; }
 </script>
 
 <!-- Asset manifest (qué archivos existen realmente en /optimized/) -->
-<script src="/ranuk-manifest.js?v=fd37d0f8"></script>
+<script src="/ranuk-manifest.js?v=3e13e699"></script>
 
 <!-- Runtime config: reemplazar con tu Formspree endpoint cuando lo tengas.
      Sign up en https://formspree.io (plan free) → copiar el form ID
@@ -804,10 +691,10 @@ input, textarea, select { font: inherit; color: inherit; }
 </script>
 
 <!-- Data -->
-<script src="/ranuk-data.js?v=5c07da65"></script>
+<script src="/ranuk-data.js?v=85ff13e5"></script>
 
 <!-- App bundle (esbuild-compiled) -->
-<script src="/ranuk-app.min.js?v=60f96166"></script>
+<script src="/ranuk-app.min.js?v=92c3d86b"></script>
 
 <!-- Mount -->
 <script>

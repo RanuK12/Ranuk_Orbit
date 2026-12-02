@@ -3,17 +3,15 @@ const { createContext, useContext, useState, useEffect } = React;
 
 const COPY = {
   en: {
-    nav: { explore: 'Atlas', archive: 'Archive', story: 'Story', pov: 'POV', services: 'Services', process: 'Process', contact: 'Contact', live: 'Live archive' },
+    nav: { explore: 'Atlas', archive: 'Archive', story: 'Story', pov: 'POV', services: 'Services', process: 'Process', contact: 'Contact' },
     hero: {
       overline: 'Drone · POV · Travel',
       headline_lines: [['Earth,', 'from another'], ['angle']],
       headline_em_index: { line: 1, word: 0 }, // italic on "angle"
       sub: 'A film and stills practice rooted in real places — the Mediterranean, the Andes, the medina, the snow line.',
       cta: 'Open the Atlas',
-      cta_secondary: 'Browse the films',
+      cta_secondary: 'Watch the reel',
       scroll: 'Scroll',
-      field_notes: 'Field notes',
-      orbit: 'Orbit',
       muted: 'Sound off',
       unmuted: 'Sound on',
     },
@@ -44,7 +42,7 @@ const COPY = {
         'The same instinct drives the rest of my work. I build systems, write in three languages, publish a book, cross countries to chase a question. The camera is one of those tools — not a career apart. Every place I fly over is also a place I\'ve tried to understand.',
         'Today I combine air and ground: the drone for the composition only seen from above, the Ray-Ban Meta for the presence only felt walking. Every project starts with the same question — what does this place want to say, and how do I tell it without a postcard?',
       ],
-      stat_labels: { countries: 'Countries', places: 'Places captured', pieces: 'Published pieces', years: 'Years in orbit' },
+      stat_labels: { countries: 'Countries', hours: 'Hours flown', projects: 'Projects delivered' },
       pull: '"A good image starts in the eyes, not in the camera."',
     },
     pov: {
@@ -128,17 +126,15 @@ const COPY = {
     altitudes: { aerial: 'Aerial', mountain: 'Mountain', street: 'Street', water: 'Water' },
   },
   es: {
-    nav: { explore: 'Atlas', archive: 'Archivo', story: 'Historia', pov: 'POV', services: 'Servicios', process: 'Proceso', contact: 'Contacto', live: 'Archivo en vivo' },
+    nav: { explore: 'Atlas', archive: 'Archivo', story: 'Historia', pov: 'POV', services: 'Servicios', process: 'Proceso', contact: 'Contacto' },
     hero: {
       overline: 'Drone · POV · Travel',
       headline_lines: [['La Tierra,', 'desde otro'], ['ángulo']],
       headline_em_index: { line: 1, word: 0 },
       sub: 'Una práctica de cine y foto enraizada en lugares reales — el Mediterráneo, los Andes, la medina, la línea de nieve.',
       cta: 'Abrir el Atlas',
-      cta_secondary: 'Ver las películas',
+      cta_secondary: 'Ver el reel',
       scroll: 'Bajá',
-      field_notes: 'Notas de campo',
-      orbit: 'Órbita',
       muted: 'Sin sonido',
       unmuted: 'Con sonido',
     },
@@ -169,7 +165,7 @@ const COPY = {
         'El mismo instinto guía el resto de mi trabajo. Construyo sistemas, escribo en tres idiomas, publico un libro, cruzo países detrás de una pregunta. La cámara es una de esas herramientas — no es una carrera aparte. Cada lugar que vuelo es también un lugar que intenté entender.',
         'Hoy combino aire y tierra: el drone para la composición que sólo se ve desde arriba, las Ray-Ban Meta para la presencia que sólo se siente caminando. Cada proyecto empieza con la misma pregunta — ¿qué quiere decir este lugar, y cómo lo cuento sin postal?',
       ],
-      stat_labels: { countries: 'Países', places: 'Lugares capturados', pieces: 'Piezas publicadas', years: 'Años de órbita' },
+      stat_labels: { countries: 'Países', hours: 'Horas voladas', projects: 'Proyectos entregados' },
       pull: '"La buena imagen empieza en los ojos, no en la cámara."',
     },
     pov: {
@@ -253,17 +249,15 @@ const COPY = {
     altitudes: { aerial: 'Aéreo', mountain: 'Montaña', street: 'Calle', water: 'Agua' },
   },
   it: {
-    nav: { explore: 'Atlante', archive: 'Archivio', story: 'Storia', pov: 'POV', services: 'Servizi', process: 'Processo', contact: 'Contatti', live: 'Archivio live' },
+    nav: { explore: 'Atlante', archive: 'Archivio', story: 'Storia', pov: 'POV', services: 'Servizi', process: 'Processo', contact: 'Contatti' },
     hero: {
       overline: 'Drone · POV · Travel',
       headline_lines: [['La Terra,', 'da un altro'], ['angolo']],
       headline_em_index: { line: 1, word: 0 },
       sub: 'Un lavoro di cinema e fotografia radicato in luoghi reali — il Mediterraneo, le Ande, la medina, la linea della neve.',
       cta: 'Apri l\'Atlante',
-      cta_secondary: 'Guarda i film',
+      cta_secondary: 'Guarda il reel',
       scroll: 'Scorri',
-      field_notes: 'Note dal campo',
-      orbit: 'Orbita',
       muted: 'Senza audio',
       unmuted: 'Con audio',
     },
@@ -294,7 +288,7 @@ const COPY = {
         'Lo stesso istinto guida il resto del mio lavoro. Costruisco sistemi, scrivo in tre lingue, pubblico un libro, attraverso paesi dietro una domanda. La macchina fotografica è uno di quegli strumenti — non una carriera a parte. Ogni luogo che sorvolo è anche un luogo che ho cercato di capire.',
         'Oggi unisco aria e terra: il drone per la composizione che si vede solo dall\'alto, i Ray-Ban Meta per la presenza che si sente solo camminando. Ogni progetto inizia con la stessa domanda — cosa vuole dire questo luogo, e come lo racconto senza cartolina?',
       ],
-      stat_labels: { countries: 'Paesi', places: 'Luoghi catturati', pieces: 'Pezzi pubblicati', years: 'Anni in orbita' },
+      stat_labels: { countries: 'Paesi', hours: 'Ore di volo', projects: 'Progetti consegnati' },
       pull: '"Una buona immagine nasce negli occhi, non nella macchina."',
     },
     pov: {

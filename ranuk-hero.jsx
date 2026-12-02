@@ -163,10 +163,25 @@ function HeroSection() {
         <HeroHeadline variant={variant} anim={anim} lang={lang} parallax={parallax} />
         <p className="hero-sub" style={{ animationDelay: '1.4s' }}>{t.hero.sub}</p>
         <div className="hero-cta-row" style={{ animationDelay: '1.6s' }}>
-          <a href="#explore" className="hero-cta hero-cta--primary">{t.hero.cta} <span className="btn-arrow">→</span></a>
-          <a href="#archive" className="hero-cta hero-cta--secondary">
-            {t.hero.cta_secondary}<span className="btn-arrow" aria-hidden="true">→</span>
-          </a>
+          <a href="#explore" className="btn-ghost">{t.hero.cta} <span className="btn-arrow">→</span></a>
+          {/* Reel CTA: button (not anchor). Earlier versions used
+              <a href="#reel" data-reel>, which had two side effects:
+              (1) clicking it pushed `#reel` into the URL, and
+              (2) when the user later switched languages, navigateToLocale
+                  preserved the hash, the new page loaded with #reel still
+                  in the URL, the global `[data-reel]` click listener
+                  fired on any in-flight click during the transition,
+                  and the reel modal opened on its own. Using a real
+                  <button> sidesteps both: no URL pollution, no anchor
+                  navigation, just a deliberate user action. */}
+          <button
+            type="button"
+            className="btn-link-light"
+            data-reel
+            onClick={() => { try { window.openReel && window.openReel(); } catch (_) {} }}
+          >
+            {t.hero.cta_secondary}
+          </button>
         </div>
       </div>
 
@@ -183,19 +198,6 @@ function HeroSection() {
           ))}
           <span className="hero-clip-label">{pick(sequence[active]?.label, lang)}</span>
         </div>
-      )}
-
-      {/* A quiet editorial readout gives the active frame context without
-          competing with the headline or the image itself. */}
-      {!isMobile && sequence.length > 0 && (
-        <aside className="hero-field-notes" aria-live="polite">
-          <div className="hero-field-notes-top">
-            <span className="hero-field-notes-kicker">{t.hero.field_notes}</span>
-            <span>{t.hero.orbit} {String(active + 1).padStart(2, '0')} / {String(sequence.length).padStart(2, '0')}</span>
-          </div>
-          <span className="hero-field-notes-location">{pick(sequence[active]?.label, lang)}</span>
-          <span className="hero-field-notes-rule" aria-hidden="true" />
-        </aside>
       )}
 
       {/* Mute toggle (top-right, mobile + desktop) */}
