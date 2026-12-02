@@ -1,10 +1,10 @@
 # Tareas Pendientes Ranuk Orbit
 
 ## Estado Actual
-- **Estado**: Beta - Listo para lanzamiento
-- **Última actualización**: 2026-08-06
+- **Estado**: Beta - Pendiente de detalles críticos antes del lanzamiento
+- **Última actualización**: 2026-12-02
 - **Responsable**: Ranukita
-- **Próximo paso**: Preparar para despliegue en producción
+- **Próximo paso**: Completar testimonios reales, press/PR y landing pages por ubicación
 
 ## Tareas Completadas ✅
 1. [x] Crear estructura básica del proyecto
@@ -15,40 +15,45 @@
 6. [x] Implementar sistema de PWA
 7. [x] Optimizar recursos multimedia (imágenes y videos)
 8. [x] Crear sistema de caché y actualizaciones automáticas
+9. [x] Configurar dominio personalizado en Cloudflare/Vercel
+10. [x] Implementar sistema de analytics (Google Analytics + Cloudflare)
+11. [x] Configurar SSL y certificados automáticos
+12. [x] Optimizar SEO (meta tags, sitemap, robots.txt)
+13. [x] Crear sistema de integración con redes sociales
+14. [x] Implementar formulario de contacto con validación
+15. [x] Crear sistema de newsletter integrado
+16. [x] Optimizar performance (lazy loading, CDN)
 
 ## Tareas Pendientes 🔴
 
-### Prioridad Alta
-- [x] Configurar dominio personalizado en Cloudflare/Vercel
-- [x] Implementar sistema de analytics (Google Analytics + Cloudflare)
-- [x] Configurar SSL y certificados automáticos
-- [x] Optimizar SEO (meta tags, sitemap, robots.txt)
+### Prioridad Alta (bloqueantes para lanzamiento)
+- [ ] Testimonios reales (pendiente - requiere material real de Emilio)
+- [ ] Press/PR (pendiente - requiere material de prensa real)
 
 ### Prioridad Media
-- [x] Crear sistema de integración con redes sociales
-- [x] Implementar formulario de contacto con validación
-- [x] Crear sistema de newsletter integrado
-- [x] Optimizar performance (lazy loading, CDN)
+- [ ] Landing pages por ubicación (SEO) (pendiente)
 
 ### Prioridad Baja
-- [ ] Implementar sistema de traducción (i18n)
+- [ ] Implementar sistema de traducción (i18n) - español, inglés, italiano
 - [ ] Crear sistema de blog/news
 - [ ] Implementar sistema de comentarios
 - [ ] Agregar sistema de búsqueda interno
 
-## Fechas Estimadas
-- **Versión 1.0 (Beta)**: 2026-08-06
-- **Versión 1.1 (Analytics)**: 2026-08-31
-- **Versión 1.2 (Newsletter)**: 2026-09-15
+## Fechas Estimadas (propuestas - pendiente confirmación de Emilio)
+- **Versión 1.0 (Beta con testimonios y press)**: 2026-12-15
+- **Versión 1.1 (Landing pages por ubicación)**: 2027-01-15
+- **Versión 1.2 (i18n completo ES/EN/IT)**: 2027-02-15
+- **Versión 2.0 (Blog + comentarios + búsqueda)**: 2027-03-15
 
 ## Recursos Requeridos
 - Dominio: ranukorbit.com (comprado)
 - Hosting: Cloudflare Pages o Vercel
 - Certificado SSL: Automático a través del proveedor
 - Analytics: Google Analytics + Cloudflare Analytics
+- Contenido: Fotografías, videos, testimonios, material de prensa (pendiente de Emilio)
 
 ## Progreso Actual
-Se ha completado la optimización de recursos multimedia, el sistema de caché, y todas las tareas de prioridad alta y media:
+Se ha completado la optimización de recursos multimedia, el sistema de caché, y todas las tareas de prioridad alta y media excepto testimonios reales y press/PR:
 - Configuración de dominio personalizado (archivos _headers, _redirects, robots.txt, sitemap.xml)
 - Implementación de sistema de analytics (Google Analytics + Cloudflare)
 - Configuración de SSL y certificados automáticos
@@ -57,10 +62,13 @@ Se ha completado la optimización de recursos multimedia, el sistema de caché, 
 - Sistema de newsletter funcional
 - Optimización de performance con lazy loading y CDN
 
-El proyecto está listo para despliegue en producción con todas las características principales implementadas y funcionando.
+## Pendientes críticas por definir con Emilio
+- Testimonios reales: se requiere material real (nombres, fotos, frases) para no publicar contenido inventado
+- Press/PR: se requiere material de prensa real (logos de medios, menciones, enlaces)
+- Landing pages por ubicación: definir qué ciudades/países priorizar
 
 ## Notas
-- El proyecto está en la rama principal (main)
+- El proyecto está en la rama `ranukita/882de3`
 - Los cambios se realizan en la rama `ranukita/<id>`
 - Cada commit incluye el tag `[ranukita:<id>]`
 - Se ha optimizado el sistema de caché con auto-actualización
