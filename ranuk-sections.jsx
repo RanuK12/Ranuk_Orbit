@@ -153,12 +153,10 @@ function ReelModal({ open, onClose }) {
     };
     // document + capture phase so a focused <video> can't swallow ESC.
     document.addEventListener('keydown', onKey, true);
-    // Use the same scroll lock as the main Lightbox for consistent behavior.
-    // This prevents the scroll-to-top bug when closing the reel modal.
-    lockBodyScroll();
+    try { document.body.style.overflow = 'hidden'; } catch (_) {}
     return () => {
       document.removeEventListener('keydown', onKey, true);
-      unlockBodyScroll();
+      try { document.body.style.overflow = ''; } catch (_) {}
       try {
         const v = videoRef.current;
         if (v) { v.pause(); v.currentTime = 0; }
@@ -270,66 +268,88 @@ const _prefersReducedMotion = () => {
   catch (_) { return false; }
 };
 
-// ─── MEDIA CARD (Apple-style with type badge + play overlay) ─────────────
-// Replaces the old GalleryTile. Each card clearly signals whether it's a
-// video, photo, or POV clip via a top-left pill badge. Videos get a
-// centered play button on hover. The card lifts on hover with a slow ease.
-function MediaCard({ item, onOpen, featured = false, lang }) {
+// Memoized tile: only mounts a <video> element when the user is hovering
+// the card; idle state stays as a cheap <img poster>. Uses an
+// IntersectionObserver so off-screen tiles never allocate DOM for the video.
+function GalleryTile({ item, index, className, thumb, displayName, onOpen }) {
+  const ref = useRef(null);
+  const videoRef = useRef(null);
+  const [inView, setInView] = useState(false);
+  const [active, setActive] = useState(false); // hover desktop / tap mobile
   const isVideo = item.type !== 'photo';
-  const thumb = item.type === 'photo' ? item.src : (item.poster || item.src);
-  const displayName = item.location ? pick(item.location.name, lang) : '';
-  const typeLabel = item.type === 'pov' ? 'POV' : isVideo ? 'Video' : 'Photo';
-  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    if (!ref.current || !isVideo) return;
+    const obs = new IntersectionObserver(([entry]) => {
+      setInView(entry.isIntersecting);
+      // Pause videos when they scroll out — crucial on mobile Safari
+      if (!entry.isIntersecting && videoRef.current) {
+        try { videoRef.current.pause(); } catch (_) {}
+      }
+    }, { rootMargin: '200px 0px' });
+    obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [isVideo]);
+
+  const onEnter = useCallback(() => {
+    if (_prefersReducedMotion()) return;
+    setActive(true);
+    // Schedule play on next tick so React mounts the <video> first
+    requestAnimationFrame(() => {
+      const v = videoRef.current;
+      if (!v) return;
+      if (!v.src) v.src = item.src;
+      v.play().catch(() => {});
+    });
+  }, [item.src]);
+
+  const onLeave = useCallback(() => {
+    const v = videoRef.current;
+    if (v) { try { v.pause(); v.currentTime = 0; } catch (_) {} }
+    setActive(false);
+  }, []);
 
   return (
-    <article
-      className={`media-card${featured ? ' media-card--featured' : ''}${imgError ? ' media-card--no-img' : ''}`}
-      data-type={item.type}
+    <button
+      ref={ref}
+      data-id={item.id}
+      className={className}
       onClick={onOpen}
+      onMouseEnter={isVideo ? onEnter : undefined}
+      onMouseLeave={isVideo ? onLeave : undefined}
+      style={{ ['--accent']: item.location.accentColor }}
     >
-      <div className="media-card__visual">
-        {!imgError ? (
-          <img src={thumb} alt={item._displayTitle} loading="lazy" decoding="async" onError={() => setImgError(true)} />
-        ) : (
-          <div className="media-card__placeholder">
-            <span className="media-card__placeholder-icon">⊕</span>
+      {/* Poster layer — always present, cheap cost (img) */}
+      <img
+        src={thumb}
+        alt={item._displayTitle}
+        loading="lazy"
+        decoding="async"
+        className="gallery-thumb"
+      />
+      {/* Video layer — only mounted when in-view AND user hovers */}
+      {isVideo && inView && active && (
+        <video
+          ref={videoRef}
+          className="gallery-video"
+          muted loop playsInline
+          preload="none"
+          poster={item.poster}
+        />
+      )}
+      <div className="gallery-overlay">
+        <div className="gallery-meta">
+          <span className="gallery-flag">{item.location.flag}</span>
+          <div className="gallery-meta-text">
+            <h4>{item._displayTitle}</h4>
+            <p>{displayName} · {item.year}</p>
           </div>
-        )}
-        <div className="media-card__overlay" />
-
-        {/* Type badge (top-left) */}
-        <div className="media-card__badge">
-          {isVideo ? (
-            <><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5L4 2.5z"/></svg><span>{typeLabel}</span></>
-          ) : (
-            <><svg viewBox="0 0 16 16" fill="currentColor"><path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1v6zM8 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg><span>{typeLabel}</span></>
-          )}
         </div>
-
-        {/* Play button (center, videos only — visible on hover via CSS) */}
-        {isVideo && (
-          <div className="media-card__play-btn">
-            <svg viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="30" fill="rgba(0,0,0,0.6)" stroke="rgba(255,255,255,0.3)" strokeWidth="1"/>
-              <path d="M26 20l20 12-20 12V20z" fill="white"/>
-            </svg>
-          </div>
-        )}
-
-        {/* Info bar (bottom) */}
-        <div className="media-card__info">
-          <h3 className="media-card__title">{item._displayTitle}</h3>
-          <p className="media-card__meta">
-            {displayName}{displayName && item.year ? ' · ' : ''}{item.year || ''}
-          </p>
-        </div>
+        {isVideo && <span className="gallery-play">▶</span>}
       </div>
-    </article>
+    </button>
   );
 }
-
-// Legacy alias so any leftover references still work
-const GalleryTile = MediaCard;
 
 function ArchiveSection() {
   const { t, lang } = useChangeLang();
@@ -605,34 +625,47 @@ function ArchiveSection() {
 
 // ─── ARCHIVE GALLERY (grouped by location, flat when filtered) ───────────
 // Two render modes:
-//   - GROUPED (default): Bento grid per location with LocationGroup styling.
-//     First item spans 2×2 (featured), rest fills a 4-col grid.
-//   - FLAT: when the user applies a filter, show a flat grid of MediaCards.
-const INITIAL_PER_GROUP = 6;
-const RAYBAN_INITIAL = 12;
+//   - GROUPED: default view. One section per location. Shows up to
+//     INITIAL_PER_GROUP items per location; a "Show all (N)" button expands
+//     the rest inline. Kills the "scroll forever" problem without hiding
+//     content from the user.
+//   - FLAT: when the user applies a filter (year/place/mood/altitude/
+//     type ≠ all), we already narrowed the set, so a flat masonry is what
+//     the user expects. Same GalleryTile component reused.
+const INITIAL_PER_GROUP = 6;   // first 6 items per location visible by default
+const RAYBAN_INITIAL = 12;     // Rayban/POV section is already fine — keep it loose
 
 function ArchiveGallery({ filtered, filterActive, onOpen, lang, containerRef, locationsMap }) {
-  // FLAT mode: simple grid of MediaCards
+  // FLAT mode: simple masonry, no grouping.
   if (filterActive) {
     return (
-      <div className="location-group__grid" style={{ maxWidth: 'var(--max)', margin: '0 auto' }} ref={containerRef}>
-        {filtered.map((it, i) => (
-          <MediaCard
-            key={it.id}
-            item={it}
-            featured={i === 0}
-            lang={lang}
-            onOpen={() => onOpen(i)}
-          />
-        ))}
+      <div className="gallery-masonry" ref={containerRef}>
+        {filtered.map((it, i) => {
+          const spotlight = (i + 1) % 5 === 0;
+          const fallback = it._posterMatch === 'fallback' ? ' is-fallback-poster' : '';
+          const cls = `gallery-item${spotlight ? ' is-spotlight' : ''} gallery-item--${it.type}${fallback}`;
+          const thumb = it.type === 'photo' ? it.src : (it.poster || it.src);
+          return (
+            <GalleryTile
+              key={it.id}
+              item={it}
+              index={i}
+              className={cls}
+              thumb={thumb}
+              displayName={pick(it.location.name, lang)}
+              onOpen={() => onOpen(i)}
+            />
+          );
+        })}
       </div>
     );
   }
 
-  // GROUPED mode: one LocationGroup per location with bento grid
+  // GROUPED mode: one card per location.
   return (
-    <div ref={containerRef} style={{ maxWidth: 'var(--max)', margin: '0 auto' }}>
+    <div className="archive-groups" ref={containerRef}>
       {(() => {
+        // Preserve the order of LOCATIONS_V2 (already hand-curated).
         const groups = new Map();
         filtered.forEach((it, globalIdx) => {
           if (!groups.has(it.locationId)) groups.set(it.locationId, []);
@@ -667,27 +700,43 @@ function ArchiveGroup({ loc, items, onOpen, lang }) {
   const hiddenCount = items.length - INITIAL_PER_GROUP;
 
   return (
-    <div className="location-group" style={{ ['--accent']: loc.accentColor }}>
-      <div className="location-group__header">
-        <span className="location-group__flag">{loc.flag}</span>
-        <div>
-          <h3 className="location-group__name">{pick(loc.name, lang)}</h3>
-          <p className="location-group__meta">
-            {pick(loc.country, lang)} · {loc.year} · {items.length} {copy.items}
-          </p>
+    <section
+      className="archive-group"
+      style={{ ['--accent']: loc.accentColor }}
+      aria-labelledby={`grp-${loc.id}`}
+    >
+      <header className="archive-group-head">
+        <div className="archive-group-title">
+          <span className="archive-group-flag">{loc.flag}</span>
+          <div>
+            <h3 id={`grp-${loc.id}`} className="archive-group-name">{pick(loc.name, lang)}</h3>
+            <p className="archive-group-meta">
+              <span>{pick(loc.country, lang)}</span>
+              <span className="archive-group-dot">·</span>
+              <span>{loc.year}</span>
+              <span className="archive-group-dot">·</span>
+              <span className="archive-group-count">{items.length} {copy.items}</span>
+            </p>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="location-group__grid">
-        {visible.map((it, i) => (
-          <MediaCard
-            key={it.id}
-            item={it}
-            featured={i === 0}
-            lang={lang}
-            onOpen={() => onOpen(it._globalIdx)}
-          />
-        ))}
+      <div className="archive-group-grid">
+        {visible.map((it, i) => {
+          const cls = `gallery-item gallery-item--${it.type}${it._posterMatch === 'fallback' ? ' is-fallback-poster' : ''}`;
+          const thumb = it.type === 'photo' ? it.src : (it.poster || it.src);
+          return (
+            <GalleryTile
+              key={it.id}
+              item={it}
+              index={i}
+              className={cls}
+              thumb={thumb}
+              displayName={pick(it.location.name, lang)}
+              onOpen={() => onOpen(it._globalIdx)}
+            />
+          );
+        })}
       </div>
 
       {over && (
@@ -705,7 +754,7 @@ function ArchiveGroup({ loc, items, onOpen, lang }) {
           </button>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -813,18 +862,18 @@ function StorySection() {
   // for fixed totals, mirroring StatsBand exactly.
   const storyLabels = (t.story && t.story.stat_labels) || {};
   const bandLabels = {
-    es: { countries: 'países', places: 'lugares capturados', flights: 'vuelos', hours: 'horas', brands: 'proyectos' },
-    en: { countries: 'countries', places: 'places captured', flights: 'sorties', hours: 'hours', brands: 'projects' },
-    it: { countries: 'paesi', places: 'luoghi catturati', flights: 'voli', hours: 'ore', brands: 'progetti' },
+    es: { countries: 'países', flights: 'vuelos', hours: 'horas en el aire', brands: 'marcas' },
+    en: { countries: 'countries', flights: 'flights', hours: 'hours airborne', brands: 'brands' },
+    it: { countries: 'paesi', flights: 'voli', hours: 'ore in volo', brands: 'brand' },
   };
   const L = bandLabels[lang] || bandLabels.es;
   // Prefer the short story label if defined, otherwise the StatsBand label.
   const labelFor = (key, fallback) => (storyLabels[key] || fallback);
   const stats = [
-    { value: s.countries || 6, suffix: '',  label: labelFor('countries', L.countries) },
-    { value: s.places   || 14, suffix: '',  label: labelFor('places', L.places) },
-    { value: s.hours_flown || 640, suffix: '+', label: labelFor('hours', L.hours) },
-    { value: s.projects  || 24, suffix: '',  label: labelFor('projects', L.brands) },
+    { value: s.countries || 0, suffix: '',  label: labelFor('countries', L.countries) },
+    { value: s.flights   || 0, suffix: '+', label: L.flights },
+    { value: s.hours_flown || 0, suffix: '+', label: labelFor('hours', L.hours) },
+    { value: s.projects  || 0, suffix: '',  label: labelFor('projects', L.brands) },
   ];
   return (
     <section className="story" id="story">
@@ -865,9 +914,6 @@ function ServicesSection() {
   const { t, lang } = useChangeLang();
   const [openFaq, setOpenFaq] = useState(null);
   const packages = t.services.packages || [];
-
-  // Don't render an empty section — avoids black void
-  if (packages.length === 0 && (!window.FAQ_V2 || window.FAQ_V2.length === 0)) return null;
 
   return (
     <section className="services" id="services">
@@ -1207,30 +1253,27 @@ function ProcessSection() {
 function StatsBand() {
   const { lang } = useChangeLang();
   const labels = {
-    es: { kicker: 'Tres años, una órbita', countries: 'países', places: 'lugares capturados', flights: 'vuelos', hours: 'horas', brands: 'proyectos', footer: 'Cifras al día de hoy. La órbita sigue.' },
-    en: { kicker: 'Three years, one orbit', countries: 'countries', places: 'places captured', flights: 'sorties', hours: 'hours', brands: 'projects', footer: 'Numbers as of today. The orbit continues.' },
-    it: { kicker: 'Tre anni, un\'orbita', countries: 'paesi', places: 'luoghi catturati', flights: 'voli', hours: 'ore', brands: 'progetti', footer: 'Numeri ad oggi. L\'orbita continua.' },
+    es: { kicker: 'Tres años, una órbita', countries: 'países', flights: 'vuelos', hours: 'horas en el aire', brands: 'marcas', footer: 'Cifras al día de hoy. La órbita sigue.' },
+    en: { kicker: 'Three years, one orbit', countries: 'countries', flights: 'flights', hours: 'hours airborne', brands: 'brands', footer: 'Numbers as of today. The orbit continues.' },
+    it: { kicker: 'Tre anni, un\'orbita', countries: 'paesi', flights: 'voli', hours: 'ore in volo', brands: 'brand', footer: 'Numeri ad oggi. L\'orbita continua.' },
   };
   const L = labels[lang] || labels.es;
-  const s = window.STATS_V2 || { countries: 6, places: 14, flights: 1280, hours_flown: 640, projects: 24 };
+  const s = window.STATS_V2 || { countries: 0, flights: 0, hours_flown: 0, projects: 0 };
   const STATS = [
-    { value: s.countries, suffix: '', label: L.countries },
-    { value: s.places, suffix: '', label: L.places },
-    { value: s.flights, suffix: '+', label: L.flights },
-    { value: s.hours_flown, suffix: '+', label: L.hours },
+    { value: String(s.countries), label: L.countries },
+    { value: String(s.flights) + '+', label: L.flights },
+    { value: String(s.hours_flown) + '+', label: L.hours },
+    { value: String(s.projects),   label: L.brands },
   ];
   return (
     <section className="stats-band" aria-labelledby="stats-kicker">
       <div className="container">
         <p className="stats-kicker" id="stats-kicker" data-reveal>{L.kicker}</p>
         <div className="stats-grid">
-          {STATS.map((st, i) => (
+          {STATS.map((s, i) => (
             <div className="stat-cell" key={i} data-reveal style={{ transitionDelay: `${i * 0.08}s` }}>
-              <span className="stat-label">{st.label}</span>
-              <span className="stat-value">
-                <CountUp to={st.value} duration={1600} />
-                {st.suffix && <span className="stat-suffix">{st.suffix}</span>}
-              </span>
+              <span className="stat-value">{s.value}</span>
+              <span className="stat-label">{s.label}</span>
             </div>
           ))}
         </div>
@@ -1564,101 +1607,18 @@ function useKonami() {
 
 function useScrollReveal() {
   useEffect(() => {
-    const reducedMotion = _prefersReducedMotion();
-    if (reducedMotion) return () => {};
-
-    // 1. Standard reveal for [data-reveal] elements
     const els = document.querySelectorAll('[data-reveal]');
-    if (els.length) {
-      const obs = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-revealed');
-            obs.unobserve(e.target);
-          }
-        });
-      }, { threshold: 0.12, rootMargin: '0px 0px -10% 0px' });
-      els.forEach(el => obs.observe(el));
-    }
-
-    // 2. Section headings — fade+slide on scroll
-    const headings = document.querySelectorAll('.section-title, .section-overline, .section-sub, .archive-head, .rayban-head, .testimonials-head, .story-quote, .story-p');
-    if (headings.length) {
-      const headObs = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-revealed');
-            headObs.unobserve(e.target);
-          }
-        });
-      }, { threshold: 0.1, rootMargin: '0px 0px -8% 0px' });
-      headings.forEach(el => {
-        if (!el.hasAttribute('data-reveal')) {
-          el.classList.add('scroll-reveal');
-          headObs.observe(el);
+    if (!els.length) return;
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-revealed');
+          obs.unobserve(e.target);
         }
       });
-    }
-
-    // 3. Stagger cards in location groups when they enter viewport
-    const groups = document.querySelectorAll('.location-group__grid, .gallery-masonry');
-    if (groups.length) {
-      const gridObs = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-          if (e.isIntersecting) {
-            const cards = e.target.querySelectorAll('.media-card');
-            cards.forEach((card, i) => {
-              setTimeout(() => card.classList.add('is-stagger-visible'), i * 60);
-            });
-            gridObs.unobserve(e.target);
-          }
-        });
-      }, { threshold: 0.05, rootMargin: '0px 0px -5% 0px' });
-      groups.forEach(g => gridObs.observe(g));
-    }
-
-    // 4. Subtle parallax on .story-portrait, .archive-group, .hero-bg
-    const parallaxEls = document.querySelectorAll('.story-portrait, .globe-wrap, .rayban-spectacle');
-    let rafId = null;
-    const onScroll = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        parallaxEls.forEach(el => {
-          const rect = el.getBoundingClientRect();
-          const inView = rect.top < window.innerHeight && rect.bottom > 0;
-          if (!inView) return;
-          const centerOffset = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
-          const offset = centerOffset * -20; // subtle 20px max parallax
-          el.style.transform = `translateY(${offset}px)`;
-        });
-        rafId = null;
-      });
-    };
-    if (parallaxEls.length) {
-      window.addEventListener('scroll', onScroll, { passive: true });
-    }
-
-    // 5. Stagger for service cards and faq items
-    const serviceGrid = document.querySelectorAll('.services-grid');
-    if (serviceGrid.length) {
-      const svcObs = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-          if (e.isIntersecting) {
-            const cards = e.target.querySelectorAll('.service-card');
-            cards.forEach((card, i) => {
-              setTimeout(() => card.classList.add('is-stagger-visible'), i * 80);
-            });
-            svcObs.unobserve(e.target);
-          }
-        });
-      }, { threshold: 0.05, rootMargin: '0px 0px -5% 0px' });
-      serviceGrid.forEach(g => svcObs.observe(g));
-    }
-
-    return () => {
-      if (parallaxEls.length) window.removeEventListener('scroll', onScroll);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
+    }, { threshold: 0.12, rootMargin: '0px 0px -10% 0px' });
+    els.forEach(el => obs.observe(el));
+    return () => obs.disconnect();
   }, []);
 }
 

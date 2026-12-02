@@ -25,21 +25,9 @@ const FOTO_RB     = (n) => `/media/optimized/fotos-rayban/${_slug(n)}.jpg`;
 const VIDEO_RB    = (n) => `/media/optimized/videos-rayban/${_slug(n)}.mp4`;
 const POSTER      = (n) => `/media/optimized/posters/${n}`;
 
-const M = (id, type, src, title, mood, altitude, year, exif) => {
-  // Auto-generate poster path for video/pov items based on the video filename.
-  // The gen-all-posters.sh script creates a JPG with the same base name as the
-  // video file. This ensures each video has a UNIQUE poster, solving the
-  // duplicate preview issue (especially in Patagonia where all clips start
-  // with a similar first frame).
-  let poster = null;
-  if (type === 'video' || type === 'pov') {
-    const match = src.match(/\/([^/]+)\.(mp4|mov)$/i);
-    if (match) {
-      poster = POSTER(match[1] + '.jpg');
-    }
-  }
-  return { id, type, src, poster, title, mood, altitude, year, exif: exif || null };
-};
+const M = (id, type, src, title, mood, altitude, year, exif) => ({
+  id, type, src, title, mood, altitude, year, exif: exif || null
+});
 
 // Cinematic 3-clip hero sequence — sea → river → snow
 const HERO_SEQUENCE = [
@@ -568,21 +556,14 @@ const YEARS_V2 = [...new Set(LOCATIONS_V2.map(l => l.year))].sort((a,b)=>b-a);
 
 // ─── STATS — single source of truth ─────────────────────────────────────
 // Atlas StatsBand y Story StorySection LEEN de aquí. No hardcodear en JSX.
-// `countries` = unique countries from LOCATIONS_V2 (real filmed material).
-// `places` = total unique locations with material.
+// `countries` = locations con material + países visitados en el globo.
 // `flights` ≈ hours × 2 (batería DJI Mini 4 Pro ~30 min).
 const STATS_V2 = (() => {
-  const countrySet = new Set();
-  LOCATIONS_V2.forEach(loc => {
-    const c = typeof loc.country === 'object' ? loc.country.en : loc.country;
-    countrySet.add(c);
-  });
-  const countries = countrySet.size; // 6 real countries, not 44
-  const places = LOCATIONS_V2.length;
+  const countries = LOCATIONS_V2.length + VISITED_DOTS_V2.length;
   const hours_flown = 640;
   const flights = hours_flown * 2; // 1 batería = ~30 min
   const projects = 24;
-  return { countries, places, hours_flown, flights, projects };
+  return { countries, hours_flown, flights, projects };
 })();
 
 // FAQ
