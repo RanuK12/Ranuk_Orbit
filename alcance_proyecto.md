@@ -25,8 +25,17 @@ Ranuk Orbit es una plataforma web optimizada para el portfolio profesional de Em
 - Optimización de performance (lazy loading, CDN)
 - Integración con redes sociales
 
+## Tecnologías y detalles de implementación
+- Next.js (rebuild en carpeta next-app/), Tailwind CSS
+- Globo 3D interactivo (Three.js) en landing principal
+- Lightbox para galería de fotografías
+- i18n: español, inglés e italiano (pendiente de implementar)
+- PWA con manifest y service worker
+- Optimización de imágenes WebP/AVIF y videos H.264/AV1
+- Despliegue en Cloudflare Pages, dominio ranukorbit.com
+- Analytics: Google Analytics + Cloudflare Analytics
+
 ## Alcange Excluido (Fase 2)
-- Sistema de traducción completo (i18n)
 - Blog/news system
 - Sistema de comentarios
 - Búsqueda interna
